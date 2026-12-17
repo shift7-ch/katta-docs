@@ -16,16 +16,16 @@ minimumReleaseAge: 4320
 
 # Pin transitive dependencies. pnpm 11 dropped the package.json "pnpm" field,
 # so overrides live here.
-#   qs: GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g (both fixed in 6.16.0)
+#   For these three, a parent's declared range excludes the advisory fix. Drop
+#   each override once every parent allows it.
+#   css-what: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (fixed in 8.1.0)
+#   tinypool: GHSA-85c8-ppgw-ccpr (fixed in 2.1.2)
+#   websocket-driver: GHSA-mxfr-rg9v-vp3c, GHSA-pgmr-8h6h-x8vv (fixed in 0.8.3)
 overrides:
   copy-webpack-plugin: 14.0.0
   css-minimizer-webpack-plugin: 8.0.0
-  body-parser: ^1.20.6
-  brace-expansion: ^1.1.18
-  fast-uri: ^3.1.5
-  postcss: ^8.5.23
-  qs: ^6.16.0
-  serialize-javascript: ^7.0.5
+  css-what: ^8.1.0
   svgo: ^3.3.4
-  undici: ^7.29.0
+  tinypool: ^2.1.2
   uuid: ^11.1.1
+  websocket-driver: ^0.8.3

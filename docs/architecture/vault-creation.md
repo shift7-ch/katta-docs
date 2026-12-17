@@ -89,25 +89,34 @@ The following diagram illustrates the flow of actions to create a vault in the t
 
 ```mermaid
 flowchart TB
-    start(( ))
-    profile("choose storage profile<br/><i>User</i>")
-    name("enter vault name<br/><i>User</i>")
-    mode1{" "}
-    creds("user enters S3 bucket name and credentials<br/><code>AccessKeyId</code> and <code>SecretKey</code><br/><i>User</i>")
-    encrypt("encrypt <code>vault.uvf</code>")
-    mode2{" "}
-    staticUpload("upload<br/>vault template to empty bucket<br/>with bucket credentials<br/><i>S3</i>")
-    stsToken("fetch<br/>temporary token<br/><i>STS</i>")
-    stsUpload("create bucket<br/>and upload vault template<br/>using temporary token<br/>from inline policy<br/><i>S3</i>")
-    join{" "}
-    final("upload<br/>encrypted <code>vault.uvf</code><br/><i>Katta Server</i>")
-    stop((( )))
+    subgraph prepare["Prepare"]
+        direction LR
+        start(( ))
+        profile("choose storage profile<br/><i>User</i>")
+        name("enter vault name<br/><i>User</i>")
+        mode1{" "}
+        creds("user enters S3 bucket name and credentials<br/><code>AccessKeyId</code> and <code>SecretKey</code><br/><i>User</i>")
+        encrypt("encrypt <code>vault.uvf</code>")
 
-    start --> profile --> name --> mode1
-    mode1 -- "[static]" --> creds --> encrypt
-    mode1 -- "[STS]" --> encrypt
-    encrypt --> mode2
-    mode2 -- "[static]" --> staticUpload --> join
-    mode2 -- "[STS]" --> stsToken --> stsUpload --> join
-    join --> final --> stop
+        start --> profile --> name --> mode1
+        mode1 -- "[static]" --> creds --> encrypt
+        mode1 -- "[STS]" --> encrypt
+    end
+
+    subgraph upload["Create and upload"]
+        direction LR
+        mode2{" "}
+        staticUpload("upload<br/>vault template to empty bucket<br/>with bucket credentials<br/><i>S3</i>")
+        stsToken("fetch<br/>temporary token<br/><i>STS</i>")
+        stsUpload("create bucket<br/>and upload vault template<br/>using temporary token<br/>from inline policy<br/><i>S3</i>")
+        join{" "}
+        final("upload<br/>encrypted <code>vault.uvf</code><br/><i>Katta Server</i>")
+        stop((( )))
+
+        mode2 -- "[static]" --> staticUpload --> join
+        mode2 -- "[STS]" --> stsToken --> stsUpload --> join
+        join --> final --> stop
+    end
+
+    prepare --> upload
 ```

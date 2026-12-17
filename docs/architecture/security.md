@@ -29,7 +29,7 @@ The following diagram shows how the cryptographic keys used in Katta unlock one 
 
 ```mermaid
 flowchart TB
-    subgraph keystore["Device keystore — locked/unlocked outside Katta"]
+    subgraph keystore["Device keystore"]
         devkey["Private Device Key<br/>Public Device Key"]
     end
 
@@ -49,6 +49,8 @@ flowchart TB
     membekey -- decrypts --> uvf
     recovkey -- decrypts --> uvf
 ```
+
+The device keystore is locked and unlocked outside Katta.
 
 The wavy rect denotes "paper keys", i.e. keys the user also holds outside Katta, in word form. The Account Key sits on both ends of an
 arrow because either form opens the other: the word form decrypts the user keys, and the private user key decrypts the

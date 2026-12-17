@@ -175,20 +175,30 @@ The following diagram illustrates the flow of actions to sync data in an end-to-
 
 ```mermaid
 flowchart TB
-    start(( ))
-    open("open bookmark in Katta Client<br/><i>User</i>")
-    auth("OAuth token refresh or<br/>OAuth<br/>Authorization Code Flow<br/><i>Keycloak</i>")
-    fetch("get <code>vault.uvf</code><br/><i>Katta Server</i>")
-    decrypt("decrypt vault.uvf and<br/>extract key material<br/>for file and content<br/>encryption/decryption")
-    mode{" "}
-    staticCreds("extract static S3 credentials<br/>from <code>vault.uvf</code>")
-    exchange("exchange access token<br/>for vault-specific access token<br/><i>Keycloak</i>")
-    temp("get temporary,<br/>bucket-specific credentials<br/>from AWS/MinIO STS<br/><i>STS</i>")
-    sync("list/fetch/decrypt data<br/>from bucket,<br/>encrypt and upload data<br/><i>S3</i>")
-    stop((( )))
+    subgraph unlock["Unlock"]
+        direction LR
+        start(( ))
+        open("open bookmark in Katta Client<br/><i>User</i>")
+        auth("OAuth token refresh or<br/>OAuth<br/>Authorization Code Flow<br/><i>Keycloak</i>")
+        fetch("get <code>vault.uvf</code><br/><i>Katta Server</i>")
+        decrypt("decrypt vault.uvf and<br/>extract key material<br/>for file and content<br/>encryption/decryption")
 
-    start --> open --> auth --> fetch --> decrypt --> mode
-    mode -- "[static]" --> staticCreds --> sync
-    mode -- "[STS]" --> exchange --> temp --> sync
-    sync --> stop
+        start --> open --> auth --> fetch --> decrypt
+    end
+
+    subgraph access["Access"]
+        direction LR
+        mode{" "}
+        staticCreds("extract static S3 credentials<br/>from <code>vault.uvf</code>")
+        exchange("exchange access token<br/>for vault-specific access token<br/><i>Keycloak</i>")
+        temp("get temporary,<br/>bucket-specific credentials<br/>from AWS/MinIO STS<br/><i>STS</i>")
+        sync("list/fetch/decrypt data<br/>from bucket,<br/>encrypt and upload data<br/><i>S3</i>")
+        stop((( )))
+
+        mode -- "[static]" --> staticCreds --> sync
+        mode -- "[STS]" --> exchange --> temp --> sync
+        sync --> stop
+    end
+
+    unlock --> access
 ```
